@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>輝達美國各職位底薪區間一覽｜數位時代</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bn-orange: #FF6B1A;
+    --bn-navy: #0F1A2E;
+    --bn-black: #1A1A1A;
+    --paper: #FAF7F1;
+    --paper2: #F5F3EF;
+    --paper3: #ECE8DF;
+    --paper4: #E3DECF;
+    --warm300: #D4D0C8;
+    --cool600: #5C6470;
+    --cool400: #8A93A0;
+    --hairline: rgba(15, 26, 46, 0.12);
+  }
+
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    background: var(--paper);
+    color: var(--bn-black);
+    line-height: 1.75;
+    padding: 32px 16px;
+    text-wrap: pretty;
+  }
+  h1, .deck { text-wrap: balance; }
+
+  .wrapper {
+    max-width: 880px; margin: 0 auto;
+    container-type: inline-size;
+    transition: max-width 0.25s ease;
+  }
+
+  /* ===== Header ===== */
+  header { padding: 8px 0 24px; border-bottom: 1px solid var(--hairline); margin-bottom: 24px; }
+  .kicker {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px; letter-spacing: 0.08em; font-weight: 500;
+    color: var(--bn-orange); text-transform: uppercase; margin-bottom: 12px;
+  }
+  h1 { font-size: 28px; font-weight: 900; line-height: 1.45; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .bn-underline {
+    text-decoration: underline; text-decoration-thickness: 4px;
+    text-underline-offset: 6px; text-decoration-color: var(--bn-orange);
+    text-decoration-skip-ink: none;
+  }
+  .deck { font-size: 15px; color: var(--cool600); line-height: 1.8; max-width: 780px; }
+
+  /* ===== Filter ===== */
+  .toggle-label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--cool600); letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .toggle button {
+    font-family: inherit; font-size: 13.5px; font-weight: 500;
+    padding: 8px 14px; border: 1px solid var(--bn-black);
+    background: var(--paper); color: var(--bn-black);
+    border-radius: 0; cursor: pointer; transition: background .18s cubic-bezier(.2,.7,.2,1);
+  }
+  .toggle button:hover { background: var(--paper3); }
+  .toggle button.active { background: var(--bn-orange); color: var(--paper); border-color: var(--bn-orange); border-radius: 0 0 8px 8px; }
+  .toggle button:focus-visible, .row:focus-visible { outline: 2px solid var(--bn-orange); outline-offset: 2px; }
+
+  /* ===== Chart card ===== */
+  .chart-card {
+    --name-w: 200px; --gap: 14px; --pl: 0px; --pr: 52px;
+    background: var(--paper2); border: 1px solid var(--warm300); border-radius: 8px;
+    padding: 20px 20px 14px;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 6px 20px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--hairline);
+    font-size: 12px; color: var(--cool600); line-height: 1.6;
+  }
+  .lg { display: flex; align-items: center; gap: 8px; }
+  .lg-sw { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+    font-family: "Inter", sans-serif; font-size: 11px; font-weight: 600; color: var(--bn-black); }
+  .lg-sw i { display: block; width: 34px; height: 10px; background: var(--bn-navy); border-radius: 2px; }
+
+  /* ===== Group ===== */
+  .g-head {
+    display: grid; grid-template-columns: var(--name-w) 1fr; column-gap: var(--gap);
+    align-items: end; padding: 22px 0 7px; border-bottom: 1px solid var(--bn-black);
+  }
+  .g-title { font-size: 15.5px; font-weight: 900; line-height: 1.4; }
+  .g-count {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10.5px; font-weight: 400; color: var(--cool600); letter-spacing: .06em; margin-left: 8px;
+  }
+  .axis { position: relative; height: 16px; margin: 0 var(--pr) 0 var(--pl); }
+  .axis span {
+    position: absolute; bottom: 0; transform: translateX(-50%);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px; line-height: 1.5; color: var(--cool400); letter-spacing: 0; white-space: nowrap;
+  }
+  .axis span:last-child::after { content: '萬'; position: absolute; left: 100%; }
+
+  .g-body { position: relative; }
+  .grid {
+    position: absolute; top: 0; bottom: 0; pointer-events: none;
+    left: calc(var(--name-w) + var(--gap) + var(--pl)); right: var(--pr);
+  }
+  .grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(15, 26, 46, 0.08); }
+
+  /* ===== Row ===== */
+  .row {
+    position: relative;
+    display: grid; grid-template-columns: var(--name-w) 1fr; column-gap: var(--gap);
+    align-items: center; padding: 8px 0; min-height: 52px;
+    border-bottom: 1px solid var(--hairline); cursor: pointer;
+  }
+  .row:last-child { border-bottom: 0; }
+  .r-name { line-height: 1.35; min-width: 0; }
+  .zh { font-size: 14px; font-weight: 700; }
+  .en {
+    display: block; font-family: "Inter", sans-serif;
+    font-size: 10.5px; font-weight: 400; color: var(--cool600); letter-spacing: .01em; margin-top: 2px;
+  }
+  .pk-tag {
+    display: inline-block; vertical-align: 2px; margin-left: 6px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 9.5px; font-weight: 500; letter-spacing: .06em; line-height: 1.5;
+    background: var(--bn-orange); color: var(--paper); padding: 1px 6px; border-radius: 0; white-space: nowrap;
+  }
+
+  .plot { position: relative; height: 24px; margin: 0 var(--pr) 0 var(--pl); }
+  .rail { display: none; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--paper4); }
+  .bar {
+    position: absolute; top: 50%; height: 10px; margin-top: -5px;
+    background: var(--bn-navy); border-radius: 2px;
+  }
+  .lo, .hi {
+    position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap;
+    font-family: "Inter", "Noto Sans TC", sans-serif;
+    font-feature-settings: 'tnum' 1; font-variant-numeric: tabular-nums;
+    font-size: 12.5px; line-height: 1.2;
+  }
+  .lo { right: calc(100% + 6px); font-weight: 500; color: var(--cool600); }
+  .hi { left: calc(100% + 6px); font-weight: 700; color: var(--bn-black); }
+  .lo u, .hi u { text-decoration: none; font-size: 10.5px; font-weight: 500; margin-left: 1px; font-family: "Noto Sans TC", sans-serif; }
+
+  .tip {
+    display: none; position: absolute; bottom: calc(100% + 1px); transform: translateX(-50%);
+    background: var(--bn-navy); color: var(--paper); border-radius: 0;
+    font-family: "Inter", "Noto Sans TC", sans-serif; font-feature-settings: 'tnum' 1;
+    font-size: 11.5px; font-weight: 500; line-height: 1.5; letter-spacing: .01em;
+    padding: 4px 9px; white-space: nowrap; z-index: 5; pointer-events: none;
+  }
+  .row.on .tip { display: block; }
+  @media (hover: hover) {
+    .row:hover .tip { display: block; }
+    .row:hover .bar { outline: 2px solid var(--bn-orange); outline-offset: 1px; }
+  }
+  .row.on .bar { outline: 2px solid var(--bn-orange); outline-offset: 1px; }
+
+  /* peak */
+  .row.peak {
+    background: rgba(255, 107, 26, 0.06);
+    border: 1px solid var(--bn-orange); border-radius: 8px;
+    margin: 4px -9px; padding: 8px 8px;
+  }
+  .row.peak .bar { background: var(--bn-orange); }
+  .row.peak .hi { color: var(--bn-orange); font-size: 14px; }
+  .row.peak:hover .bar, .row.peak.on .bar { outline-color: var(--bn-navy); }
+
+  .fine-print {
+    margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hairline);
+    font-size: 11.5px; line-height: 1.8; color: var(--cool600);
+  }
+
+  /* ===== Footer ===== */
+  footer { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+  .footer-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .footer-logo { width: 32px; height: 32px; object-fit: contain; border-radius: 4px; }
+  .footer-meta {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px; color: var(--cool600); letter-spacing: .05em; text-transform: uppercase;
+  }
+  .footer-meta strong { color: var(--bn-black); font-weight: 500; }
+  .footer-note { font-size: 11.5px; color: var(--cool600); line-height: 1.8; }
+  .footer-note + .footer-note { margin-top: 6px; }
+
+  /* ===== 雙軌：窄版 ===== */
+  @container (max-width: 640px) {
+    h1 { font-size: 22px; }
+    .deck { font-size: 14px; }
+    .toggle { gap: 6px; }
+    .toggle button { font-size: 12.5px; padding: 7px 10px; }
+    .chart-card { --pl: 20px; --pr: 44px; padding: 16px 14px 12px; }
+
+    .g-head { grid-template-columns: 1fr; row-gap: 8px; padding-top: 20px; }
+    .grid { display: none; }
+    .rail { display: block; }
+
+    .row { grid-template-columns: 1fr; row-gap: 3px; padding: 10px 0 8px; min-height: 0; }
+    .r-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+    .en { display: inline; margin-top: 0; }
+    .pk-tag { margin-left: 0; align-self: center; }
+    .lo, .hi { font-size: 11.5px; }
+    /* 標籤墊同色底，避免被底線穿過 */
+    .lo, .hi { background: var(--paper2); padding: 0 2px; }
+    .row.peak .lo, .row.peak .hi { background: #F6EBE2; }
+    .lo { right: calc(100% + 2px); }
+    .hi { left: calc(100% + 2px); }
+    .lo u, .hi u { font-size: 10px; }
+    .row.peak .hi { font-size: 12.5px; }
+    .row.peak { padding: 10px 8px 8px; }
+  }
+
+  @media (max-width: 640px) { body { padding: 16px 8px; } }
+
+  /* ===== Preview toolbar（編輯內部用） ===== */
+  .preview-toolbar {
+    display: none; position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--bn-navy); border-radius: 8px; padding: 5px; gap: 2px; z-index: 99;
+  }
+  .preview-toolbar.show { display: flex; }
+  .preview-toolbar button {
+    border: 0; padding: 7px 13px; font-size: 12px; font-weight: 700;
+    background: transparent; color: rgba(250,247,241,.55);
+    cursor: pointer; border-radius: 4px; transition: all .15s; font-family: inherit;
+  }
+  .preview-toolbar button:hover { color: var(--paper); }
+  .preview-toolbar button.active { background: var(--bn-orange); color: var(--paper); }
+  .preview-toolbar .label {
+    font-size: 10px; color: rgba(250,247,241,.45); padding: 0 8px;
+    align-self: center; letter-spacing: .5px; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header>
+    <div class="kicker">NVIDIA／H-1B Salary Data</div>
+    <h1>輝達美國各職位<span class="bn-underline">底薪區間</span>一覽</h1>
+    <p class="deck">法務副總裁最高66.1萬美元，軟體工程師、研究科學家底薪也有機會突破40萬美元</p>
+  </header>
+
+  <div class="toggle-label">職位類別</div>
+  <div class="toggle" id="toggle"></div>
+
+  <div class="chart-card">
+    <div class="legend">
+      <span class="lg"><span class="lg-sw">最低<i></i>最高</span>申報底薪區間，單位為萬美元（年薪）</span>
+      <span class="lg">滑鼠移入或點選任一列，可看完整美元金額</span>
+    </div>
+    <div id="chart"></div>
+    <p class="fine-print">註：各類別內依最高底薪由高到低排列，所有職位共用同一橫軸（0至70萬美元）。</p>
+  </div>
+
+  <footer>
+    <div class="footer-row">
+      <img src="../_assets/logos/businessnext-logo.jpg" alt="數位時代" class="footer-logo" onerror="this.style.display='none'">
+      <div class="footer-meta"><strong>《數位時代》</strong>　|　資料整理：編輯部</div>
+    </div>
+    <p class="footer-note">資料為輝達向美國勞工部申報的H-1B勞動條件申請，涵蓋美國聯邦會計年度下半年（2026年4月至9月）獲認證案件；金額僅為底薪，不含股票、獎金與其他福利，也不代表實際核發簽證或受雇人數。</p>
+    <p class="footer-note">資料來源：美國勞工部、Business Insider（2026/12/23）</p>
+  </footer>
+
+</div>
+
+<div class="preview-toolbar" id="previewToolbar" role="toolbar" aria-label="預覽模式切換">
+  <span class="label">預覽</span>
+  <button type="button" class="active" data-mode="desktop" aria-pressed="true">桌機</button>
+  <button type="button" data-mode="mobile" aria-pressed="false">手機</button>
+</div>
+
+<script>
+/* [中文職稱, 英文職稱, 最低, 最高]，單位美元 */
+var GROUPS = [
+  { id: 'exec', name: '總監與副總裁', rows: [
+    ['資深銷售總監', 'Senior Sales Director', 332000, 500250],
+    ['系統軟體資深總監', 'Senior Systems Software Director', 388918, 575000],
+    ['法務副總裁', 'VP Legal', 460000, 661250]
+  ]},
+  { id: 'sw', name: '軟體工程師', rows: [
+    ['首席系統軟體工程師', 'Principal Systems Software Engineer', 212202, 431250],
+    ['資深軟體工程師', 'Senior Software Engineer', 140000, 356500],
+    ['資深系統軟體工程師', 'Senior Systems Software Engineer', 131373, 356600],
+    ['軟體工程師', 'Software Engineer', 100000, 431250],
+    ['系統軟體工程師', 'Systems Software Engineer', 108000, 287500]
+  ]},
+  { id: 'research', name: '研究人員', rows: [
+    ['首席研究科學家', 'Principal Research Scientist', 272000, 431250],
+    ['研究科學家', 'Research Scientist', 128000, 356500],
+    ['資深研究科學家', 'Senior Research Scientist', 192000, 356500]
+  ]},
+  { id: 'mgr', name: '經理職', rows: [
+    ['全球客戶經理', 'Global Account Manager', 272000, 431250],
+    ['產品經理', 'Product Manager', 139235, 327750],
+    ['專案經理', 'Program Manager', 92000, 322000],
+    ['系統軟體經理', 'Systems Software Manager', 188770, 431250],
+    ['技術專案經理', 'Technical Program Manager', 160832, 379500]
+  ]},
+  { id: 'hw', name: '晶片與硬體工程師', rows: [
+    ['ASIC工程師', 'ASIC Engineer', 119184, 368000],
+    ['電子硬體工程師', 'Hardware Engineer, Electronics', 116000, 310500],
+    ['資深ASIC工程師', 'Senior ASIC Engineer', 146954, 310500],
+    ['資深光罩設計工程師', 'Senior Mask Design Engineer', 133648, 235750],
+    ['資深混合訊號設計工程師', 'Senior Mixed Signal Design Engineer', 163449, 310500],
+    ['資深實體設計工程師', 'Senior Physical Design Engineer', 160481, 310500],
+    ['資深驗證工程師', 'Senior Verification Engineer', 145007, 310500],
+    ['系統設計工程師', 'Systems Design Engineer', 110656, 322000],
+    ['驗證工程師', 'Verification Engineer', 119184, 310500]
+  ]},
+  { id: 'arch', name: '架構師', rows: [
+    ['架構師', 'Architect', 124000, 356500],
+    ['資深架構師', 'Senior Architect', 160727, 356500],
+    ['解決方案架構師', 'Solutions Architect', 139235, 356500]
+  ]}
+];
+
+var AXIS_MAX = 700000;
+var PEAK = 0;
+GROUPS.forEach(function(g) {
+  /* 組內依最高年薪由高到低；同值時以最低年薪較高者在前 */
+  g.rows.sort(function(a, b) { return (b[3] - a[3]) || (b[2] - a[2]); });
+  g.rows.forEach(function(r) { if (r[3] > PEAK) PEAK = r[3]; });
+});
+
+function wan(v) { return (Math.round(v / 1000) / 10).toFixed(1); }
+function usd(v) { return v.toLocaleString('en-US'); }
+function pct(v) { return (v / AXIS_MAX * 100).toFixed(3) + '%'; }
+
+function axisHtml() {
+  var h = '<div class="axis" aria-hidden="true">';
+  for (var i = 0; i <= 7; i++) { h += '<span style="left:' + (i / 7 * 100).toFixed(3) + '%">' + (i * 10) + '</span>'; }
+  return h + '</div>';
+}
+function gridHtml() {
+  var h = '<div class="grid" aria-hidden="true">';
+  for (var i = 0; i <= 7; i++) { h += '<i style="left:' + (i / 7 * 100).toFixed(3) + '%"></i>'; }
+  return h + '</div>';
+}
+
+function render(view) {
+  var h = '';
+  GROUPS.forEach(function(g) {
+    if (view !== 'all' && view !== g.id) return;
+    h += '<section class="group">';
+    h += '<div class="g-head"><div class="g-title">' + g.name + '<span class="g-count">' + g.rows.length + '個職位</span></div>' + axisHtml() + '</div>';
+    h += '<div class="g-body">' + gridHtml();
+    g.rows.forEach(function(r) {
+      var peak = (r[3] === PEAK);
+      var mid = (r[2] + r[3]) / 2;
+      h += '<div class="row' + (peak ? ' peak' : '') + '" tabindex="0" role="button" aria-label="' + r[0] + '：底薪最低' + usd(r[2]) + '美元，最高' + usd(r[3]) + '美元">';
+      h += '<div class="r-name"><span class="zh">' + r[0] + '</span>' + (peak ? '<span class="pk-tag">全表最高</span>' : '') + '<span class="en">' + r[1] + '</span></div>';
+      h += '<div class="plot"><div class="rail"></div>';
+      h += '<div class="bar" style="left:' + pct(r[2]) + ';width:' + pct(r[3] - r[2]) + '">';
+      h += '<span class="lo">' + wan(r[2]) + '<u>萬</u></span><span class="hi">' + wan(r[3]) + '<u>萬</u></span></div>';
+      h += '<div class="tip" style="left:' + pct(mid) + '">' + usd(r[2]) + '–' + usd(r[3]) + '美元</div>';
+      h += '</div></div>';
+    });
+    h += '</div></section>';
+  });
+  document.getElementById('chart').innerHTML = h;
+}
+
+(function() {
+  var total = 0;
+  GROUPS.forEach(function(g) { total += g.rows.length; });
+  var t = '<button type="button" class="active" data-view="all" aria-pressed="true">全部（' + total + '）</button>';
+  GROUPS.forEach(function(g) { t += '<button type="button" data-view="' + g.id + '" aria-pressed="false">' + g.name + '</button>'; });
+  var toggle = document.getElementById('toggle');
+  toggle.innerHTML = t;
+  toggle.addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-view]');
+    if (!btn) return;
+    toggle.querySelectorAll('button').forEach(function(b) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    render(btn.dataset.view);
+  });
+
+  var chart = document.getElementById('chart');
+  function pick(row) {
+    var was = row.classList.contains('on');
+    chart.querySelectorAll('.row.on').forEach(function(r) { r.classList.remove('on'); });
+    if (!was) row.classList.add('on');
+  }
+  chart.addEventListener('click', function(e) {
+    var row = e.target.closest('.row');
+    if (row) pick(row);
+  });
+  chart.addEventListener('keydown', function(e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var row = e.target.closest('.row');
+    if (row) { e.preventDefault(); pick(row); }
+  });
+
+  render('all');
+})();
+
+(function() {
+  if (!new URLSearchParams(location.search).has('preview')) return;
+  var toolbar = document.getElementById('previewToolbar');
+  var wrapper = document.querySelector('.wrapper');
+  if (!toolbar || !wrapper) return;
+  toolbar.classList.add('show');
+  toolbar.addEventListener('click', function(e) {
+    var btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    toolbar.querySelectorAll('button').forEach(function(b) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    wrapper.style.maxWidth = (btn.dataset.mode === 'mobile') ? '390px' : '880px';
+  });
+})();
+</script>
+</body>
+</html>
